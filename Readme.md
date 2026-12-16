@@ -12,8 +12,8 @@
 **Тип задачи**: Генерация текстов
 
 * **Описание файлов**:  
-    * - mytokenizer.py - файл с написанным кодом BPE токенизатора  
-    * - myllm_class.py - файл с классом-архитектурой модели   
+    * mytokenizer.py - файл с написанным кодом BPE токенизатора  
+    * myllm_class.py - файл с классом-архитектурой модели   
     * - №1. Загрузка данных из Hugging Face.ipynb. В данном ноутбуке содержится скрипт по выгрузке данных из HF для pretrain и postrain(supervised fine-tuning) LLM  
     * - №2. Pretrain, get_x_y_batch, Training Loop.ipynb. В данном ноутбуке содержится скрипт предварительного обучения нейросети.  
     * - №3. Supervised Fine-Tuning, SFT.ipynb. В этом ноутбуке содержится скрипт SFT обучения сети   
