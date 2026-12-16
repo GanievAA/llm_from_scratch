@@ -2,5 +2,14 @@
 .ipynb_checkpoints/
 */.ipynb_checkpoints/*
 
-/Trained models/
-/data/
+# Датасеты и веса моделей
+*.csv
+*.parquet
+*.pt
+
+# Игнорируем все файлы внутри папок, но оставляем сами папки через .gitkeep
+data/*
+!data/.gitkeep
+
+Trained models/*
+!Trained models/.gitkeep
