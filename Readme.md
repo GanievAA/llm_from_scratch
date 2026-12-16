@@ -13,7 +13,7 @@
 
 * **Описание файлов**:  
     - `mytokenizer.py` - файл с написанным кодом BPE токенизатора  
-    - `myllm_class.py` - файл с классом-архитектурой модели   
+    - `myllm_class.py` - файл с классом-архитектурой модели. Также в этом файле реализовано два метода генерации текста `beam search` и `temperature`.   
     - `№1. Загрузка данных из Hugging Face.ipynb`. В данном ноутбуке содержится скрипт по выгрузке данных из HF для pretraining и post-training(supervised fine-tuning) LLM  
     - `№2. Pretrain, get_x_y_batch, Training Loop.ipynb`. В данном ноутбуке содержится скрипт предварительного обучения нейросети.  
     - `№3. Supervised Fine-Tuning, SFT.ipynb`. В этом ноутбуке содержится скрипт SFT обучения сети   
