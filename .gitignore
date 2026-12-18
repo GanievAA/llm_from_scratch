@@ -1,6 +1,7 @@
 # Чекпоинты Jupyter Notebook
 .ipynb_checkpoints/
 */.ipynb_checkpoints/*
+__pycache__/
 
 # Датасеты и веса моделей
 *.csv

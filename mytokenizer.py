@@ -7,11 +7,23 @@ class BaseTokenizer:
         self.base_vocab = []
         self.token_to_idx = {}
         self.idx_to_token = {}
+        self.special_tokens = ['<unk>', '<pad>', '<bos>', '<eos>', '<|im_start|>user', '<|im_end|>', '<|im_start|>assistant']
 
+    def split_special(self, text):
+        text = re.split(pattern=r'(<\|im_start\|>user|<\|im_end\|>|<\|im_start\|>assistant)', string=text)
+        return [x for x in text if x]
+    
     def build_vocab(self, training_text):
-        pre_tokenized_text = self.pre_tokenize(self.normalize(training_text))
+        chunks = self.split_special(training_text)
+        pre_tokenized_text = []
+        for chunk in chunks:
+            if chunk in self.special_tokens:
+                continue
+            else:
+                pre_tokenized_text.extend(self.pre_tokenize(self.normalize(chunk)))
+
         unique_words_and_elems = sorted(set(pre_tokenized_text))
-        base_vocab = ['<unk>', '<pad>', '<bos>', '<eos>', '<|im_start|>user', '<|im_end|>', '<|im_start|>assistant']
+        base_vocab = list(self.special_tokens)
         for word in unique_words_and_elems:
             for token in word:
                 if token not in base_vocab:
@@ -42,25 +54,42 @@ class BaseTokenizer:
         self.idx_to_token = {idx: token for token, idx in self.token_to_idx.items()}
         return None
 
-    def encode(self, raw_text, add_eos=True):
-        raw_text = self.pre_tokenize(self.normalize(raw_text))
-        raw_text_list = [list(elem) for elem in raw_text]
-        for token in self.base_vocab:
-            if len(token) == 1:
-                continue
-            raw_text_list = self.merge(raw_text_list, winner=token)
-
+    def encode(self, raw_text, add_eos=True, add_bos=True):
+        chunks = self.split_special(raw_text)
         idx_text = []
-        for elem in raw_text_list:
-            for token in elem:
-                idx_text.append(self.token_to_idx.get(token, self.token_to_idx['<unk>']))
-        if add_eos == True:
+        for chunk in chunks:
+            if chunk in self.special_tokens:
+                idx_text.append(self.token_to_idx[chunk])
+            else:
+                raw_text = []
+                raw_text.extend(self.pre_tokenize(self.normalize(chunk)))
+ 
+                raw_text_list = [list(elem) for elem in raw_text]
+                for token in self.base_vocab:
+                    if len(token) == 1 or token in self.special_tokens:
+                        continue
+                    raw_text_list = self.merge(raw_text_list, winner=token)
+        
+                for elem in raw_text_list:
+                    for token in elem:
+                        idx_text.append(self.token_to_idx.get(token, self.token_to_idx['<unk>']))
+        if add_eos == True and add_bos == True:
             return [self.token_to_idx['<bos>']] + idx_text + [self.token_to_idx['<eos>']]
-        else:
+        elif add_eos == False and add_bos == True:
             return [self.token_to_idx['<bos>']] + idx_text
+        elif add_eos == True and add_bos == False:
+            return idx_text + [self.token_to_idx['<eos>']]
+        else:
+            return idx_text
 
     def decode(self, sequence_ids):
-        return "".join([self.idx_to_token[idx] for idx in sequence_ids]).replace('_', ' ')
+        decoded_tokens = []
+        for idx in sequence_ids:
+            if self.idx_to_token[idx] in self.special_tokens:
+                decoded_tokens.append(self.idx_to_token[idx])
+            else:
+                decoded_tokens.append(self.idx_to_token[idx].replace('_', ' '))
+        return "".join(decoded_tokens)
 
     def normalize(self, text):
         text = ' ' + text
