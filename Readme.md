@@ -35,7 +35,7 @@
 - Также было замечено, что стратегия генерации temperature позволяет генерировать более связный текст, чем beam search. В temperature не возникает зацикливание на частых фразах, тогда как в beam seacrh возможны зацикливания, что также ожидаемо. Ниже примеры ответа модели:  
 Beam search:  
  <bos><|im_start|>user 
-привет! как дела? <|im_end|> 
+привет! как дела? <|im_end|>
 <|im_start|>assistant 
 """<|im_end|><eos><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>
 
