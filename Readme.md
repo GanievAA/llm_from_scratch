@@ -40,11 +40,11 @@ Beam search:
 """<|im_end|><eos><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>
 
 Temperature:  
- <bos><|im_start|>user   
+ <bos><|im_start|>user
 привет! как дела? <|im_end|>  
 <|im_start|>assistant
 привет, спасибо!<|im_end|><eos>
- 
+
 - При текущем соотношении размеров (~29 млн параметров на ~1.7 млн обучающих токенов) модель обладает избыточной ёмкостью по отношению к корпусу (соотношение ~17:1 вместо оптимальных по закону масштабирования Chinchilla ~1:20). C одной строны это позволяет модели быстро запоминать структуру языка на учебном корпусе, но делает необходимым контроль тестовой ошибки для предотвращения переобучения.
 
 **Дальнейшее улучшение модели:**  
