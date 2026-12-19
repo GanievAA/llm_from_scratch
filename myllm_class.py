@@ -1,5 +1,25 @@
 import torch
 import torch.nn as nn 
+from collections import OrderedDict
+
+class DecoderBlock(nn.Module):
+    def __init__(self, embedding_dim, num_heads):
+        super().__init__()
+        self.attention_layer = nn.MultiheadAttention(embed_dim=embedding_dim, num_heads=num_heads, batch_first=True)
+        self.dropout = nn.Dropout(p=0.1)
+        self.layer_norm1 = nn.LayerNorm(embedding_dim)
+        self.feed_forward_layer = nn.Sequential(nn.Linear(embedding_dim, out_features=embedding_dim*4), nn.ReLU(), nn.Linear(embedding_dim*4, embedding_dim))
+        self.layer_norm2 = nn.LayerNorm(embedding_dim)
+
+    def forward(self, x):
+        attn_mask = torch.triu(torch.ones((x.shape[1], x.shape[1]), device=x.device), diagonal=1).to(torch.bool)
+        x_attn, _ = self.attention_layer(x, x, x, attn_mask=attn_mask)
+        x_attn = self.dropout(x_attn)
+        x_add_norm1 = self.layer_norm1(x + x_attn)
+        x_ff = self.dropout(self.feed_forward_layer(x_add_norm1))
+        x_add_norm2 = self.layer_norm2(x_ff + x_add_norm1)
+        return x_add_norm2
+
 
 class BaseLLM(nn.Module):
     def __init__(self, num_embeddings, embedding_dim, max_text_len=1024, num_heads=8):
@@ -8,29 +28,18 @@ class BaseLLM(nn.Module):
         self.max_text_len = max_text_len
         self.embedding_layer = nn.Embedding(num_embeddings=num_embeddings, embedding_dim=embedding_dim)
         self.positional_embedding_layer = nn.Embedding(num_embeddings=max_text_len, embedding_dim=embedding_dim)
-        self.attention_layer = nn.MultiheadAttention(embed_dim=embedding_dim, num_heads=num_heads, batch_first=True)
-        self.dropout = nn.Dropout(p=0.1)
-        self.layer_norm1 = nn.LayerNorm(embedding_dim)
-        self.feed_forward_layer = nn.Sequential(
-            nn.Linear(embedding_dim, out_features=embedding_dim * 4),
-            nn.ReLU(), 
-            nn.Linear(embedding_dim * 4, embedding_dim))
-        self.layer_norm2 = nn.LayerNorm(embedding_dim)
+        self.decoder_block1 = DecoderBlock(embedding_dim=embedding_dim, num_heads=num_heads)
+        self.decoder_block2 = DecoderBlock(embedding_dim=embedding_dim, num_heads=num_heads)
         self.linear_layer = nn.Linear(in_features=embedding_dim, out_features=num_embeddings)
 
     def forward(self, x):
         position = torch.arange(x.shape[1], dtype=torch.long, device=x.device)
-        attn_mask = torch.triu(torch.ones((x.shape[1], x.shape[1]), device=x.device), diagonal=1).to(torch.bool)
         x_emb = self.embedding_layer(x)
         pos = self.positional_embedding_layer(position)
         x_pos = x_emb + pos
-        x_attn, _ = self.attention_layer(x_pos, x_pos, x_pos, attn_mask=attn_mask)
-        x_attn = self.dropout(x_attn)
-        x_add_norm1 = self.layer_norm1(x_attn + x_pos)
-        x_ff = self.feed_forward_layer(x_add_norm1)
-        x_ff = self.dropout(x_ff)
-        x_add_norm2 = self.layer_norm2(x_ff + x_add_norm1)
-        x = self.linear_layer(x_add_norm2)
+        x_decoder = self.decoder_block1(x_pos)
+        x_decoder = self.decoder_block2(x_decoder)
+        x = self.linear_layer(x_decoder)
         return x
 
     def generate(self, indices, eos_token_id, pad_token_id, max_new_tokens=128, num_beams=3, method='beam_search', temperature=0.5, top_k=10):
