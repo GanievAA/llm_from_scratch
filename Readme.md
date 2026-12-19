@@ -38,13 +38,6 @@ Beam search:
 привет! как дела? <|im_end|>  
 <|im_start|>assistant 
 """<|im_end|><eos><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>
-
-Temperature:  
- <bos><|im_start|>user
-привет! как дела? <|im_end|>  
-<|im_start|>assistant
-привет, спасибо!<|im_end|><eos>
-
 Temperature:  
  <bos><|im_start|>user
 привет! как дела? <|im_end|>  
